@@ -13,6 +13,12 @@ import { Media } from './collections/Media'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+function required(name: string): string {
+  const value = process.env[name]
+  if (!value) throw new Error(`${name} is required (see .env.example)`)
+  return value
+}
+
 export default buildConfig({
   admin: {
     user: Users.slug,
@@ -22,12 +28,12 @@ export default buildConfig({
   },
   collections: [Users, Media],
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || '',
+  secret: required('PAYLOAD_SECRET'),
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: mongooseAdapter({
-    url: process.env.DATABASE_URI || '',
+    url: required('DATABASE_URI'),
   }),
   sharp,
   plugins: [
